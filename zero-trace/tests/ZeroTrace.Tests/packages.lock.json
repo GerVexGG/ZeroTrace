@@ -120,6 +120,12 @@
       },
       "zerotrace.contracts": {
         "type": "Project"
+      },
+      "zerotrace.session": {
+        "type": "Project",
+        "dependencies": {
+          "ZeroTrace.Contracts": "[1.0.0, )"
+        }
       }
     }
   }

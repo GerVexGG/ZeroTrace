@@ -2,8 +2,13 @@
   <Folder Name="/contracts/">
     <Project Path="contracts/ZeroTrace.Contracts.csproj" />
   </Folder>
+  <Folder Name="/desktop/">
+    <Project Path="desktop/ZeroTrace.Desktop/ZeroTrace.Desktop.csproj" />
+    <Project Path="desktop/ZeroTrace.Session/ZeroTrace.Session.csproj" />
+  </Folder>
   <Folder Name="/engine/">
     <Project Path="engine/Bcu.ReadAdapter/Bcu.ReadAdapter.csproj" />
+    <Project Path="engine/ZeroTrace.Inventory/ZeroTrace.Inventory.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ZeroTrace.Tests/ZeroTrace.Tests.csproj" />

@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><ApplicationManifest>../../asInvoker.manifest</ApplicationManifest></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../Bcu.ReadAdapter/Bcu.ReadAdapter.csproj"/></ItemGroup>
+</Project>

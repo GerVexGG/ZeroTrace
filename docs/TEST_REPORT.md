@@ -13,3 +13,7 @@
 ## 03 · Чтение регистраций Windows
 
 До реализации CS0246 для ICatalog. dotnet test tests/ZeroTrace.Tests -c Release --no-restore --logger «console;verbosity=detailed» дал 8/8. Чтение этой Windows дало 343 регистрации, 236 совпадений MSI, 0 пропусков. Это снимок одной машины, отдельной VM не было.
+
+## 04 · Процессы и окно
+
+До реализации отсутствовал Main (CS5001). dotnet build -c Release --no-restore дал 0 ошибок и предупреждений. dotnet test tests/ZeroTrace.Tests -c Release --no-build дал 13/13, включая реальный запуск процесса чтения, проверку порядка, отмены тестовой сессии, сбоя и отказа чужому origin. Окно ещё без web-ресурсов.

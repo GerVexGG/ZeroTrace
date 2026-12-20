@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0-windows7.0": {
+      "bcu.readadapter": {
+        "type": "Project",
+        "dependencies": {
+          "ZeroTrace.Contracts": "[1.0.0, )"
+        }
+      },
+      "zerotrace.contracts": {
+        "type": "Project"
+      }
+    }
+  }
+}
