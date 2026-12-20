@@ -25,3 +25,7 @@
 ## 05б · Реализованы семь экранов и локальная сборка UI
 
 После прерывания из-за лимита автоматического согласования повторены npm run typecheck, npm test (3/3), npm run build и node tests/window.mjs. Все прошли. В автономном Chrome проверены 7 экранов на 6 размерах от 640×440 до 1920×1080. В этом прогоне p95 на 30 вводах при 10 000 строках составил 12,3 мс. Снимки в zero-trace/artifacts/screenshots/.
+
+## 06 · Проверена публикация и реальное окно
+
+До публикации получен ENOENT, затем исправлен разбор uiAccess в тесте. dotnet restore --locked-mode, dotnet publish desktop/ZeroTrace.Desktop -c Release --no-restore -o artifacts/ZeroTrace, node --test tests/acceptance/package.test.mjs (2/2). В Windows UI Automation исправлено ожидание ненулевого дескриптора и раздельных текстовых узлов. Повторный powershell.exe -NoProfile -File tests/acceptance/WindowSmoke.ps1 подтвердил 4/4 элемента и 343 регистрации за 3139 мс, рабочий набор хоста 119721984 байт (без процессов WebView).

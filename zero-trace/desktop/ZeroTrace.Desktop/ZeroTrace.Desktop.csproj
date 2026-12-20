@@ -6,15 +6,33 @@
     <ApplicationManifest>../../asInvoker.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50"/>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" GeneratePathProperty="true"/>
     <ProjectReference Include="../ZeroTrace.Session/ZeroTrace.Session.csproj" />
-    <ProjectReference Include="../../engine/ZeroTrace.Inventory/ZeroTrace.Inventory.csproj" ReferenceOutputAssembly="false"/>
+    <ProjectReference Include="../../engine/ZeroTrace.Inventory/ZeroTrace.Inventory.csproj" ReferenceOutputAssembly="false" Private="false"/>
     <Content Include="../../ui/dist/**/*" Link="web/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
   </ItemGroup>
+  <ItemGroup>
+    <Content Include="../../../Licence.txt" Link="licenses/BCU-Licence.txt" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../../NOTICE" Link="licenses/BCU-NOTICE.txt" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../../docs/PATCHES.md" Link="licenses/BCU-PATCHES.md" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(PkgMicrosoft_Web_WebView2)/LICENSE.txt;$(PkgMicrosoft_Web_WebView2)/NOTICE.txt" Link="licenses/WebView2-%(Filename).txt" CopyToPublishDirectory="PreserveNewest"/>
+    <Content Include="../../ui/node_modules/react/LICENSE" Link="licenses/react.txt" CopyToPublishDirectory="PreserveNewest"/>
+    <Content Include="../../ui/node_modules/react-dom/LICENSE" Link="licenses/react-dom.txt" CopyToPublishDirectory="PreserveNewest"/>
+    <Content Include="../../ui/node_modules/scheduler/LICENSE" Link="licenses/scheduler.txt" CopyToPublishDirectory="PreserveNewest"/>
+    <Content Include="../../ui/node_modules/@fontsource/jetbrains-mono/LICENSE" Link="licenses/jetbrains-mono.txt" CopyToPublishDirectory="PreserveNewest"/>
+    <Content Include="../../ui/node_modules/@fontsource/unbounded/LICENSE" Link="licenses/unbounded.txt" CopyToPublishDirectory="PreserveNewest"/>
+  </ItemGroup>
+  <Target Name="CheckUi" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('../../ui/dist/index.html') Or !Exists('../../ui/dist/main.js')" Text="Сначала выполните npm run build в zero-trace/ui."/>
+  </Target>
   <Target Name="WorkerFiles" AfterTargets="Build">
     <ItemGroup>
-      <Worker Include="../../engine/ZeroTrace.Inventory/bin/$(Configuration)/$(TargetFramework)/*" Exclude="**/*.pdb"/>
+      <WorkerName Include="ZeroTrace.Inventory.exe;ZeroTrace.Inventory.dll;ZeroTrace.Inventory.deps.json;ZeroTrace.Inventory.runtimeconfig.json;ZeroTrace.Contracts.dll;Bcu.ReadAdapter.dll"/>
+      <Worker Include="@(WorkerName->'../../engine/ZeroTrace.Inventory/bin/$(Configuration)/$(TargetFramework)/%(Identity)')"/>
     </ItemGroup>
     <Copy SourceFiles="@(Worker)" DestinationFolder="$(TargetDir)worker" />
+  </Target>
+  <Target Name="PublishWorker" AfterTargets="Publish" DependsOnTargets="WorkerFiles">
+    <Copy SourceFiles="@(Worker)" DestinationFolder="$(PublishDir)worker"/>
   </Target>
 </Project>
