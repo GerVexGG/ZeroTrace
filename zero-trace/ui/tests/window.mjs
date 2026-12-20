@@ -38,7 +38,7 @@ try{
           ['Discord','Discord Inc.'],['Google Chrome','Google LLC'],['Mozilla Firefox','Mozilla'],
           ['Visual Studio Code','Microsoft Corporation'],['Notion','Notion Labs'],['VLC media player','VideoLAN'],
           ['Steam','Valve'],['Киностудия','Студия'],['Редактор аудио','Лаборатория']]
-        const length=mode==='empty'?0:mode==='large'?10000:144
+        const length=mode==='empty'||mode==='denied'?0:mode==='large'?10000:144
         const rows=Array.from({length},(_,i)=>{
           const [name,publisher]=sample[i]||['Utility '+i,'Издатель '+i]
           return {id:i.toString(16).padStart(32,'0'),name,publisher,scope:i%3?'HKCU':'HKLM',source:'Registry',
@@ -48,7 +48,7 @@ try{
         })
         let seq=1
         for(let i=0;i<length;i+=100)emit({type:'items',jobId,seq:seq++,payload:{entries:rows.slice(i,i+100)}})
-        emit({type:'finished',jobId,seq,payload:{status:mode==='partial'?'Partial':'Succeeded',count:length,coverage:['HKLM:64:partial'],error:null}})
+        emit({type:'finished',jobId,seq,payload:{status:['partial','denied'].includes(mode)?'Partial':'Succeeded',count:length,coverage:['partial','denied'].includes(mode)?['MSI:partial','HKLM:64:denied']:['MSI:ok','HKLM:64:ok'],error:null}})
       }
     }
   })
@@ -81,6 +81,11 @@ try{
   await page.locator('nav button').first().click()
   await page.locator('.entry').first().click()
   await page.locator('.back').click()
+  await page.waitForFunction(()=>document.activeElement.matches('.scroller'))
+  await page.keyboard.press('Enter')
+  await page.locator('.back').waitFor()
+  await page.keyboard.press('Control+f')
+  await page.waitForFunction(()=>document.activeElement.matches('input[type=search]'))
   await page.setViewportSize({width:1440,height:900})
   const mode=async next=>{await page.evaluate(m=>window.testMode(m),next);await page.keyboard.press('F5')}
   await mode('wait')
@@ -91,7 +96,13 @@ try{
   assert.ok(await page.locator('.entry').count())
   await mode('empty')
   await page.getByText('Регистраций не найдено').waitFor()
+  await mode('denied')
+  await page.getByText(/Не удалось проверить все ветки/).waitFor()
   await mode('partial')
+  await page.getByText(/Неполный список/).waitFor()
+  await page.getByText('Adobe Photoshop 2024',{exact:true}).first().click()
+  await page.getByText('Сверка неполная').waitFor()
+  await mode('error')
   await page.getByText(/Неполный список/).waitFor()
   await mode('large')
   await page.locator('.scroller').focus()

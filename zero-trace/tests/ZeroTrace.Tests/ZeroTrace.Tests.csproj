@@ -8,6 +8,7 @@
     <ProjectReference Include="../../engine/Bcu.ReadAdapter/Bcu.ReadAdapter.csproj"/>
     <ProjectReference Include="../../desktop/ZeroTrace.Session/ZeroTrace.Session.csproj"/>
     <ProjectReference Include="../../engine/ZeroTrace.Inventory/ZeroTrace.Inventory.csproj" ReferenceOutputAssembly="false"/>
+    <ProjectReference Include="../SlowWorker/SlowWorker.csproj" ReferenceOutputAssembly="false" Private="false"/>
     <None Include="../fixtures/*.json" CopyToOutputDirectory="PreserveNewest" Link="%(Filename)%(Extension)"/>
   </ItemGroup>
 </Project>

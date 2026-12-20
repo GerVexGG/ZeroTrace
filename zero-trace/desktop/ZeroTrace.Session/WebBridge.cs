@@ -12,6 +12,7 @@ public sealed class WebBridge(Action<Message> send, Action<Action> dispatch,
     private CancellationTokenSource? _stop;
     private string? _job;
     private bool _closed;
+    private TaskCompletionSource? _drained;
     public static bool TryRead(string source, string json, out Message? message)
     {
         message = null;
@@ -43,6 +44,7 @@ public sealed class WebBridge(Action<Message> send, Action<Action> dispatch,
         if (_job != null) { Reply(new Rejected(1, "rejected", id, "Busy")); return; }
 
         using var stop = new CancellationTokenSource();
+        _drained = new(TaskCreationOptions.RunContinuationsAsynchronously);
         _stop = stop;
         string job = _job = Protocol.Id();
         long sequence = 0;
@@ -64,12 +66,17 @@ public sealed class WebBridge(Action<Message> send, Action<Action> dispatch,
         if (stop.IsCancellationRequested) result = new("Cancelled", 0, [], null);
         _job = null;
         _stop = null;
+        _drained.TrySetResult();
         if (!_closed) send(new Event<Finished>(1, "finished", job, sequence + 1, result));
     }
 
-    public void Dispose()
+    public async Task ShutdownAsync()
     {
         _closed = true;
-        _stop?.Cancel();
+        var pending = _drained?.Task;
+        if (_stop != null) await _stop.CancelAsync();
+        if (pending != null) await pending;
     }
+
+    public void Dispose() => _ = ShutdownAsync();
 }

@@ -68,4 +68,41 @@ public class SessionTests
         await bridge.Receive(WebBridge.Page, Protocol.Encode(new Start(1,"inventory.start",Protocol.Id())));
         Assert.AreEqual("Failed",log.OfType<Event<Finished>>().Single().Payload.Status);
     }
+
+    [TestMethod]
+    public async Task CancelHungHandshake()
+    {
+        var config = new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name;
+        var path = Path.GetFullPath($"../../../../SlowWorker/bin/{config}/net10.0-windows/SlowWorker.exe", AppContext.BaseDirectory);
+        Assert.IsTrue(File.Exists(path));
+        using var cancel = new CancellationTokenSource();
+        var worker = Task.Run(() => WorkerClient.Run(path, Protocol.Id(), _=>{}, cancel.Token));
+        await Task.Delay(300);
+        Assert.IsFalse(worker.IsCompleted);
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        await cancel.CancelAsync();
+        await Assert.ThrowsExactlyAsync<OperationCanceledException>(async ()=>await worker);
+        Assert.IsTrue(timer.Elapsed < TimeSpan.FromSeconds(4.5));
+    }
+
+    [TestMethod]
+    public async Task CloseWaitsForWorker()
+    {
+        var log = new List<Message>();
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var stopped = false;
+        using var bridge = new WebBridge(log.Add, a=>a(), async (_,_,token) =>
+        {
+            started.SetResult();
+            try { await Task.Delay(Timeout.Infinite,token); }
+            finally { await Task.Delay(20); stopped = true; }
+            throw new IOException();
+        });
+        var scan = bridge.Receive(WebBridge.Page,Protocol.Encode(new Start(1,"inventory.start",Protocol.Id())));
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(3));
+        await bridge.ShutdownAsync().WaitAsync(TimeSpan.FromSeconds(3));
+        await scan;
+        Assert.IsTrue(stopped);
+        Assert.IsFalse(log.OfType<Event<Finished>>().Any());
+    }
 }

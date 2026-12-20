@@ -50,15 +50,19 @@ public static class WorkerClient
         // Синхронные каналы Windows могут игнорировать отмену уже начатого чтения.
         using var watchdog = new CancellationTokenSource(TimeSpan.FromSeconds(10));
         using var timeout = watchdog.Token.Register(Stop);
+        // Дедлайн отмены независим от смены стадии hello → scan.
+        using var deadline = new CancellationTokenSource();
+        using var forceStop = deadline.Token.Register(Stop);
+        using var onCancel = cancel.Register(() => deadline.CancelAfter(TimeSpan.FromSeconds(3)));
         try
         {
             if (await Protocol.Read(rx, default) is not Hello) throw new InvalidDataException();
+            cancel.ThrowIfCancellationRequested();
             var sequence = new Sequence(job);
             watchdog.CancelAfter(TimeSpan.FromSeconds(90));
             await Protocol.Write(tx, new Control(1, "scan", job), default);
             using var registration = cancel.Register(() =>
             {
-                watchdog.CancelAfter(TimeSpan.FromSeconds(3));
                 try { Protocol.Write(tx, new Control(1, "cancel", job), default).GetAwaiter().GetResult(); }
                 catch (IOException) { }
             });
@@ -69,6 +73,10 @@ public static class WorkerClient
                 if (message is Event<Finished> end) return end.Payload;
                 if (!cancel.IsCancellationRequested) push(message);
             }
+        }
+        catch (IOException) when (cancel.IsCancellationRequested)
+        {
+            throw new OperationCanceledException(cancel);
         }
         finally
         {

@@ -11,6 +11,7 @@
     <Project Path="engine/ZeroTrace.Inventory/ZeroTrace.Inventory.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/SlowWorker/SlowWorker.csproj" />
     <Project Path="tests/ZeroTrace.Tests/ZeroTrace.Tests.csproj" />
   </Folder>
 </Solution>

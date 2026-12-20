@@ -29,3 +29,7 @@
 ## 06 · Проверена публикация и реальное окно
 
 До публикации получен ENOENT, затем исправлен разбор uiAccess в тесте. dotnet restore --locked-mode, dotnet publish desktop/ZeroTrace.Desktop -c Release --no-restore -o artifacts/ZeroTrace, node --test tests/acceptance/package.test.mjs (2/2). В Windows UI Automation исправлено ожидание ненулевого дескриптора и раздельных текстовых узлов. Повторный powershell.exe -NoProfile -File tests/acceptance/WindowSmoke.ps1 подтвердил 4/4 элемента и 343 регистрации за 3139 мс, рабочий набор хоста 119721984 байт (без процессов WebView).
+
+## 07 · Исправлены отмена зависшего чтения, фокус и неполные данные
+
+Новый CancelHungHandshake сначала завершался EndOfStreamException через 10 с, после исправления пройден примерно за 3 с. Команда dotnet build ZeroTrace.slnx -c Release --no-restore дала 0 ошибок и предупреждений, dotnet test tests/ZeroTrace.Tests -c Release --no-build — 15/15. Проверка фокуса до исправления завершалась тайм-аутом. Повторные node generate.mjs --check, npm run typecheck, npm test (3/3), npm run build и node tests/window.mjs прошли. p95 10,9 мс в Chrome.

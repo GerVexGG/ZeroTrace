@@ -33,6 +33,7 @@ internal sealed class MainWindow : Window
     private readonly WebView2 _browser = new() { DefaultBackgroundColor = System.Drawing.Color.FromArgb(5,2,4) };
     private readonly WebBridge _bridge;
     private bool _closed;
+    private bool _closing;
 
     public MainWindow()
     {
@@ -54,7 +55,17 @@ internal sealed class MainWindow : Window
             DwmSetWindowAttribute(new WindowInteropHelper(this).Handle, 20, ref dark, 4);
         };
         Loaded += Initialize;
-        Closed += (_, _) => { _closed = true; _bridge.Dispose(); _browser.Dispose(); };
+        Closing += async (_, e) =>
+        {
+            if (_closed) return;
+            e.Cancel = true;
+            if (_closing) return;
+            _closing = true;
+            await _bridge.ShutdownAsync();
+            _closed = true;
+            await Dispatcher.InvokeAsync(Close);
+        };
+        Closed += (_, _) => { _bridge.Dispose(); _browser.Dispose(); };
     }
 
     private void Send(Message message)

@@ -6,13 +6,13 @@ import {filters,query,dateText,formatSize,isRestricted} from './catalog'
 import type {Filter,Sort} from './catalog'
 
 const headings: [Sort,string][] = [['name','Программа'],['installDate','Установка'],['size','Размер'],['kind','Тип']]
-function Details({row,close,index}:{row:AppSummary,close:()=>void,index:number}){
+function Details({row,close,index,msiComplete}:{row:AppSummary,close:()=>void,index:number,msiComplete:boolean}){
   const fields = [
     ['Издатель',row.publisher],['Версия',row.version],['Дата установки',dateText(row.installDate)],
     ['Размер по реестру',formatSize(row.estimatedBytes)],['Расположение',row.installLocation],
     ['Регистрация',row.scope+' · ветка '+row.registryView+' бит'],
     ['Тип',row.kind==='Unknown'?'Не определён':row.kind],
-    ['Сверка MSI',row.flags.msiVerified?'Код подтверждён':'Нет совпадения']
+    ['Сверка MSI',row.flags.msiVerified?'Код подтверждён':msiComplete?'Нет совпадения':'Сверка неполная']
   ]
   const flags = [row.flags.system&&'Системный компонент',row.flags.protected&&'Защищено · NoRemove',row.flags.update&&'Обновление'].filter(Boolean)
   return <aside className="dossier" aria-label="Сведения о программе" tabIndex={0} key={row.id}>
@@ -133,12 +133,12 @@ export function Programs({inv,active}:{inv:Inventory,active:boolean}){
   useEffect(()=>{select(new Set());show(false);focus('');expand(false)},[all])
   function close(){
     show(false)
-    document.querySelector<HTMLElement>('.scroller')?.focus({preventScroll:true})
+    requestAnimationFrame(()=>document.querySelector<HTMLElement>('.scroller')?.focus({preventScroll:true}))
   }
   useEffect(()=>{
     if(!active) return
     function key(e:globalThis.KeyboardEvent){
-      if(e.ctrlKey&&e.code==='KeyF'){e.preventDefault();show(false);input.current?.focus();input.current?.select()}
+      if(e.ctrlKey&&e.code==='KeyF'){e.preventDefault();show(false);requestAnimationFrame(()=>{input.current?.focus();input.current?.select()})}
       if(e.key==='F5'){e.preventDefault();if(!busy)refresh()}
       if(e.key==='Escape'){if(summary)expand(false);else if(details)close();else setSearch('')}
     }
@@ -179,17 +179,17 @@ export function Programs({inv,active}:{inv:Inventory,active:boolean}){
       </div>
       <div role="status" className="status">
         {phase!=='ready'&&<span className={phase==='error'?'warn':''}>{busy?'Чтение · ':''}{stage}{snapshot?' · предыдущий список':''}</span>}
-        {phase==='ready'&&snapshot?.partial&&<span className="warn">Неполный список · {snapshot.coverage.filter(x=>!x.endsWith(':ok')).join(', ')}</span>}
+        {snapshot?.partial&&<span className="warn">Неполный список · {snapshot.coverage.filter(x=>!x.endsWith(':ok')).join(', ')}</span>}
         {busy&&<progress value={state.total?state.done:undefined} max={state.total||1}/>}
       </div>
       {row?<ProgramGrid {...{rows,focus:current,open,selected,toggle,sort,direction,compact}}
         order={by=>{dir(by===sort?-direction:by==='size'?-1:1);setSort(by)}}/>:
         <div className="empty">{all.length?<><h2>Совпадений нет</h2><button className="outline" onClick={()=>{setSearch('');setFilter('all')}}>Сбросить фильтры</button></>:
-          <h2>{busy?'Чтение реестра…':phase==='ready'?'Регистраций не найдено':'Нет сохранённого списка'}</h2>}</div>}
+          <h2>{busy?'Чтение реестра…':snapshot?.partial?'Не удалось проверить все ветки':phase==='ready'?'Регистраций не найдено':'Нет сохранённого списка'}</h2>}</div>}
       <div className="selection">
         {picked.length?<><button onClick={()=>expand(!summary)} aria-expanded={summary}>Выбрано · {picked.length} {summary?'↓':'↑'}</button>
           {hiddenCount>0&&<span className="warn">Скрыто · {hiddenCount}</span>}
-          <button onClick={()=>{select(new Set());expand(false)}}>Снять выбор ×</button></>:<><span>Показано {rows.length} / {all.length}</span><span>Только реестр · HKCU / HKLM</span></>}
+          <button onClick={()=>{select(new Set());expand(false)}}>Снять выбор ×</button></>:<><span>{'Показано '+rows.length+' / '+all.length}</span><span>Только реестр · HKCU / HKLM</span></>}
         {summary&&picked.length>0&&<div className="picked" tabIndex={0}>{picked.map(a=><button key={a.id} onClick={()=>toggle(a.id)}>{a.name} · {a.scope} {a.registryView} ×</button>)}</div>}
       </div>
     </div>
@@ -197,6 +197,6 @@ export function Programs({inv,active}:{inv:Inventory,active:boolean}){
       aria-valuemin={29} aria-valuemax={44} tabIndex={0} onPointerDown={e=>e.currentTarget.setPointerCapture(e.pointerId)}
       onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))adjust(100-e.clientX/innerWidth*100)}}
       onKeyDown={e=>{if(e.key==='ArrowLeft')adjust(width+1);if(e.key==='ArrowRight')adjust(width-1)}}/>
-    {row?<Details row={row} index={current} close={close}/>:<aside className="idle texture"><h2>ZERO<em>//</em><br/>TRACE</h2></aside>}
+    {row?<Details row={row} index={current} close={close} msiComplete={!!snapshot?.coverage.includes('MSI:ok')}/>:<aside className="idle texture"><h2>ZERO<em>//</em><br/>TRACE</h2></aside>}
   </section>
 }
