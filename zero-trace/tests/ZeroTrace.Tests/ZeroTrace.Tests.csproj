@@ -5,6 +5,7 @@
     <PackageReference Include="MSTest.TestAdapter" Version="3.10.4"/>
     <PackageReference Include="MSTest.TestFramework" Version="3.10.4"/>
     <ProjectReference Include="../../contracts/ZeroTrace.Contracts.csproj"/>
+    <ProjectReference Include="../../engine/Bcu.ReadAdapter/Bcu.ReadAdapter.csproj"/>
     <None Include="../fixtures/*.json" CopyToOutputDirectory="PreserveNewest" Link="%(Filename)%(Extension)"/>
   </ItemGroup>
 </Project>

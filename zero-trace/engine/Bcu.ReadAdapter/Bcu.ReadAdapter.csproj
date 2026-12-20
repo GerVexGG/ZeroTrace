@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><Nullable>disable</Nullable></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../source/KlocTools/Tools/GuidTools.cs" Link="Upstream/GuidTools.cs" />
+    <ProjectReference Include="../../contracts/ZeroTrace.Contracts.csproj"/>
+  </ItemGroup>
+</Project>
