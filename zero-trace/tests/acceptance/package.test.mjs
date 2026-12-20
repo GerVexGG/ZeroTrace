@@ -24,7 +24,7 @@ test('состав дистрибутива и манифесты поставк
   assert.deepEqual(all.filter(x=>forbidden.test(x)),[])
   assert.deepEqual(all.filter(x=>/\.exe$/i.test(x)).sort(),['ZeroTrace.exe','worker/ZeroTrace.Inventory.exe'])
   for(const item of all.filter(x=>/\.exe$/i.test(x))) manifest(readFileSync(join(root,item)))
-  for(const name of ['web/index.html','web/main.js','web/main.css','web/circuit.jpg','web/matrix.jpg',
+  for(const name of ['ЗАПУСК.txt','web/index.html','web/main.js','web/main.css','web/circuit.jpg','web/matrix.jpg',
     'worker/Bcu.ReadAdapter.dll','worker/ZeroTrace.Inventory.dll','worker/ZeroTrace.Contracts.dll',
     'ZeroTrace.Session.dll','Microsoft.Web.WebView2.Wpf.dll','licenses/BCU-Licence.txt','licenses/BCU-NOTICE.txt',
     'licenses/unbounded.txt','licenses/jetbrains-mono.txt','licenses/WebView2-LICENSE.txt','licenses/react.txt'])

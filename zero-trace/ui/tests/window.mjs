@@ -38,6 +38,11 @@ try{
           ['Discord','Discord Inc.'],['Google Chrome','Google LLC'],['Mozilla Firefox','Mozilla'],
           ['Visual Studio Code','Microsoft Corporation'],['Notion','Notion Labs'],['VLC media player','VideoLAN'],
           ['Steam','Valve'],['Киностудия','Студия'],['Редактор аудио','Лаборатория']]
+        if(mode==='long'){
+          const title='Издатель и длинное название программы '.repeat(24)
+          sample[0]=[title,'Пример']
+          sample[1]=[title,'Пример']
+        }
         const length=mode==='empty'||mode==='denied'?0:mode==='large'?10000:144
         const rows=Array.from({length},(_,i)=>{
           const [name,publisher]=sample[i]||['Utility '+i,'Издатель '+i]
@@ -104,6 +109,20 @@ try{
   await page.getByText('Сверка неполная').waitFor()
   await mode('error')
   await page.getByText(/Неполный список/).waitFor()
+  await mode('long')
+  const longTitle='Издатель и длинное название программы'
+  const longRows=page.locator('.entry .name b[title]').filter({hasText:longTitle})
+  await longRows.first().click()
+  assert.equal(await longRows.count(),2)
+  assert.equal(await page.locator('.data h2').textContent(),(longTitle+' ').repeat(24))
+  await checkSize()
+  await page.emulateMedia({forcedColors:'active',reducedMotion:'reduce'})
+  await page.locator('.scroller').focus()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Space')
+  assert.equal(await page.locator('.entry[aria-selected=true]').count(),1)
+  await checkSize()
+  await page.emulateMedia({forcedColors:'none',reducedMotion:'reduce'})
   await mode('large')
   await page.locator('.scroller').focus()
   await page.keyboard.press('End')
@@ -130,6 +149,17 @@ try{
     return times
   })
   console.log('30 вводов, p95 (мс)',times.sort((a,b)=>a-b)[28])
+  for (const scale of [1,1.25,1.5,2]) {
+    const scaled=await browser.newPage({viewport:{width:Math.round(1440/scale),height:Math.round(900/scale)},deviceScaleFactor:scale,offline:true})
+    await scaled.goto(url)
+    await scaled.getByText(/Откройте приложение/).waitFor()
+    await scaled.locator('nav button').nth(1).click()
+    await scaled.locator('.timeline button').click()
+    assert.equal(await scaled.evaluate(()=>devicePixelRatio),scale)
+    assert.ok(await scaled.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    await scaled.close()
+  }
+  console.log('Контраст, длинные названия, эмуляция DPR 1/1.25/1.5/2 — OK')
   assert.deepEqual(errors,[])
   console.log('OK')
 }finally{await browser.close()}

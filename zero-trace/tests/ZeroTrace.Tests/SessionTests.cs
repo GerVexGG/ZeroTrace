@@ -105,4 +105,27 @@ public class SessionTests
         Assert.IsTrue(stopped);
         Assert.IsFalse(log.OfType<Event<Finished>>().Any());
     }
+
+    [TestMethod]
+    public async Task RetryIgnoresLateEventFromFailedWorker()
+    {
+        List<Message> log = [];
+        Action? stale = null;
+        using var bridge = new WebBridge(log.Add, a=>a(), (job, push, _) =>
+        {
+            if (stale == null)
+            {
+                stale = () => push(new Event<Warning>(1, "warning", job, 1, new("Old","MSI")));
+                throw new IOException();
+            }
+            stale();
+            return Task.FromResult(new Finished("Succeeded",0,[],null));
+        });
+        for (int i=0; i<2; i++)
+            await bridge.Receive(WebBridge.Page, Protocol.Encode(new Start(1,"inventory.start",Protocol.Id())));
+        Assert.AreEqual(4, log.Count);
+        Assert.AreEqual("Failed", ((Event<Finished>)log[1]).Payload.Status);
+        Assert.AreEqual("Succeeded", ((Event<Finished>)log[3]).Payload.Status);
+        Assert.AreNotEqual(((Accepted)log[0]).JobId, ((Accepted)log[2]).JobId);
+    }
 }

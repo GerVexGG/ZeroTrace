@@ -12,6 +12,7 @@
     <Content Include="../../ui/dist/**/*" Link="web/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="../../ЗАПУСК.txt" Link="ЗАПУСК.txt" CopyToPublishDirectory="PreserveNewest"/>
     <Content Include="../../../Licence.txt" Link="licenses/BCU-Licence.txt" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../../NOTICE" Link="licenses/BCU-NOTICE.txt" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../../docs/PATCHES.md" Link="licenses/BCU-PATCHES.md" CopyToPublishDirectory="PreserveNewest" />
