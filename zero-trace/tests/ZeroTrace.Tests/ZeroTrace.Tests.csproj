@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><IsTestProject>true</IsTestProject></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1"/>
+    <PackageReference Include="MSTest.TestAdapter" Version="3.10.4"/>
+    <PackageReference Include="MSTest.TestFramework" Version="3.10.4"/>
+    <ProjectReference Include="../../contracts/ZeroTrace.Contracts.csproj"/>
+    <None Include="../fixtures/*.json" CopyToOutputDirectory="PreserveNewest" Link="%(Filename)%(Extension)"/>
+  </ItemGroup>
+</Project>

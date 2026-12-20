@@ -4,4 +4,6 @@
 
 ## Текущая точка
 
-Создана ветка. Далее контракт v1 и тестовые данные.
+01 · Контракты и фикстуры. В zero-trace/ созданы решение, contracts/ с JSON Schema v1, строгой проверкой, ограничением 1 МиБ, ui/generate.mjs для типов TS и tests/fixtures/messages.json. SDK 10.0.405 проверен по SHA-512 Microsoft и развёрнут в .tools/dotnet. npm install --ignore-scripts повторён после ECONNRESET.
+
+Следующий шаг — подключить выделенные части RegistryFactory, MsiTools, GuidTools. Свериться с docs/PATCHES.md.

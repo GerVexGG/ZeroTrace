@@ -1,0 +1,146 @@
+{
+  "valid": [
+    {
+      "v": 1,
+      "type": "inventory.start",
+      "requestId": "11111111111111111111111111111111"
+    },
+    {
+      "v": 1,
+      "type": "inventory.cancel",
+      "requestId": "11111111111111111111111111111111",
+      "jobId": "22222222222222222222222222222222"
+    },
+    {
+      "v": 1,
+      "type": "items",
+      "jobId": "22222222222222222222222222222222",
+      "seq": 1,
+      "payload": {
+        "entries": [
+          {
+            "id": "33333333333333333333333333333333",
+            "name": "Студия звука",
+            "publisher": "Пример",
+            "version": "2.1",
+            "installDate": null,
+            "estimatedBytes": "0",
+            "sizeSource": "Registry",
+            "installLocation": null,
+            "source": "Registry",
+            "scope": "HKCU",
+            "registryView": "64",
+            "kind": "MSI",
+            "flags": {
+              "protected": false,
+              "system": false,
+              "update": false,
+              "msiVerified": true
+            },
+            "warnings": []
+          }
+        ]
+      }
+    },
+    {
+      "v": 1,
+      "type": "finished",
+      "jobId": "22222222222222222222222222222222",
+      "seq": 2,
+      "payload": {
+        "status": "Partial",
+        "count": 1,
+        "coverage": [
+          "HKCU:64"
+        ],
+        "error": null
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "v": 1,
+      "type": "remove",
+      "requestId": "11111111111111111111111111111111"
+    },
+    {
+      "v": 1,
+      "type": "inventory.start",
+      "requestId": "11111111111111111111111111111111",
+      "command": "x"
+    },
+    {
+      "v": 2,
+      "type": "inventory.start",
+      "requestId": "11111111111111111111111111111111"
+    },
+    {
+      "v": 1,
+      "type": "inventory.start",
+      "requestId": ""
+    },
+    {
+      "v": 1,
+      "type": "items",
+      "jobId": "22222222222222222222222222222222",
+      "seq": 0,
+      "payload": {
+        "entries": [
+          {
+            "id": "33333333333333333333333333333333",
+            "name": "Студия звука",
+            "publisher": "Пример",
+            "version": "2.1",
+            "installDate": null,
+            "estimatedBytes": "0",
+            "sizeSource": "Registry",
+            "installLocation": null,
+            "source": "Registry",
+            "scope": "HKCU",
+            "registryView": "64",
+            "kind": "MSI",
+            "flags": {
+              "protected": false,
+              "system": false,
+              "update": false,
+              "msiVerified": true
+            },
+            "warnings": []
+          }
+        ]
+      }
+    },
+    {
+      "v": 1,
+      "type": "items",
+      "jobId": "22222222222222222222222222222222",
+      "seq": 1,
+      "payload": {
+        "entries": [
+          {
+            "id": "33333333333333333333333333333333",
+            "name": "Студия звука",
+            "publisher": "Пример",
+            "version": "2.1",
+            "installDate": null,
+            "estimatedBytes": "0",
+            "sizeSource": "Registry",
+            "installLocation": null,
+            "source": "Registry",
+            "scope": "HKCU",
+            "registryView": "64",
+            "kind": "MSI",
+            "flags": {
+              "protected": false,
+              "system": false,
+              "update": false,
+              "msiVerified": true
+            },
+            "warnings": [],
+            "run": "x"
+          }
+        ]
+      }
+    }
+  ]
+}

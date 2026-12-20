@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/contracts/">
+    <Project Path="contracts/ZeroTrace.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ZeroTrace.Tests/ZeroTrace.Tests.csproj" />
+  </Folder>
+</Solution>
