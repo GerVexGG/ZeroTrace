@@ -9,3 +9,7 @@
 ## 02 · Выделение правил BCU
 
 Добавлены AdapterTests. До модуля CS0246. Исправлены предупреждение CS0414 и список разрешённых системных сборок для Microsoft.Win32.Primitives. dotnet test tests/ZeroTrace.Tests -c Release --no-restore дал 5/5. Реальный реестр ещё не читался.
+
+## 03 · Чтение регистраций Windows
+
+До реализации CS0246 для ICatalog. dotnet test tests/ZeroTrace.Tests -c Release --no-restore --logger «console;verbosity=detailed» дал 8/8. Чтение этой Windows дало 343 регистрации, 236 совпадений MSI, 0 пропусков. Это снимок одной машины, отдельной VM не было.
